@@ -4,7 +4,7 @@
 import os
 from pathlib import Path
 
-TEXT = "I deployed on Friday; the build passed, the tests passed, and my weekend quietly changed its status to 'investigating.'"
+TEXT = "I deployed on Friday; build green, tests green, and my weekend quietly updated its status to 'investigating.'"
 
 def validate(text: str) -> None:
     """Enforce the competition format: one line, 1-140 characters."""
