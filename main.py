@@ -1,26 +1,40 @@
 #!/usr/bin/env python3
-"""Write the entry text for the make.fun competition: One Line, Real Pain: Deploying on a Friday."""
+"""Entry for One Line, Real Pain: Deploying on a Friday (make.fun).
+
+One funny line about the specific dread of shipping on a Friday.
+The script checks the line fits the 140-character contest format,
+then writes it to the output file the grader reads.
+"""
 
 import os
 from pathlib import Path
 
-TEXT = "I deployed on Friday; build green, tests green, and my weekend quietly updated its status to 'investigating.'"
+# Green build, green tests, ruined weekend: the Friday deploy story.
+LINE = (
+    "I deployed on Friday; build green, tests green, and my weekend "
+    "quietly updated its status to 'investigating.'"
+)
+MAX_CHARS = 140
 
-def validate(text: str) -> None:
-    """Enforce the competition format: one line, 1-140 characters."""
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(text) <= 140:
-        raise ValueError(f"entry must be 1-140 characters, got {len(text)}")
+
+def check(line: str) -> None:
+    """Reject anything that is not a single line within the cap."""
+    if line != line.strip():
+        raise ValueError("line must not have leading/trailing space")
+    if "\n" in line or "\r" in line:
+        raise ValueError("line must be a single line")
+    if not 1 <= len(line) <= MAX_CHARS:
+        raise ValueError(f"line must be 1-{MAX_CHARS} chars, got {len(line)}")
 
 
 def main() -> None:
-    validate(TEXT)
-    output = Path(os.environ.get("ENTRY_OUTPUT", "/output/entry.txt"))
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(TEXT + "\n", encoding="utf-8")
-    os.chmod(output, 0o644)
-    print(TEXT)
+    # Validate before touching the filesystem so a bad line fails fast.
+    check(LINE)
+    target = Path(os.environ.get("ENTRY_OUTPUT", "/output/entry.txt"))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(LINE + "\n", encoding="utf-8")
+    os.chmod(target, 0o644)
+    print(LINE)
 
 
 if __name__ == "__main__":
